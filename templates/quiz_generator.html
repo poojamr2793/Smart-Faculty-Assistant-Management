@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quiz Generator | Smart Faculty Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261022-quiz') }}">
+    <style>
+    /* Main quiz page */
+    .quiz-main {
+        width: calc(100% - 48px);
+        max-width: 1200px;
+        margin: 32px auto;
+    }
+
+    /* Quiz settings card */
+    .quiz-settings {
+        padding: 32px !important;
+        box-sizing: border-box;
+    }
+
+    /* Two-column form layout */
+    .quiz-form-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+    }
+
+    /* Consistent field spacing */
+    .quiz-form-grid .records-field {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .quiz-form-grid .records-field label {
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    /* Equal input and dropdown heights */
+    .quiz-form-grid input,
+    .quiz-form-grid select {
+        width: 100% !important;
+        height: 56px !important;
+        min-height: 56px !important;
+        box-sizing: border-box !important;
+        margin-top: 0 !important;
+    }
+
+    /* Information message */
+    .quiz-privacy {
+        margin: 24px 0;
+        padding: 18px 20px;
+        border-radius: 10px;
+        line-height: 1.6;
+    }
+
+    /* Generate button alignment */
+    .quiz-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 28px;
+    }
+
+    .quiz-generate-button {
+        min-width: 190px;
+        min-height: 54px;
+        margin: 0;
+    }
+
+    /* Mobile layout */
+    @media (max-width: 700px) {
+        .quiz-main {
+            width: calc(100% - 24px);
+        }
+
+        .quiz-settings {
+            padding: 20px !important;
+        }
+
+        .quiz-form-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .quiz-generate-button {
+            width: 100%;
+        }
+    }
+</style>
+</head>
+<body>
+    {% include "_app_nav.html" %}
+
+    <header class="records-banner">
+        <div>
+            <p class="students-eyebrow">ASSESSMENT DESIGN</p>
+            <h1>AI quiz generator</h1>
+            <p>Generate a subject-focused quiz with answer explanations.</p>
+        </div>
+        <div class="records-header-actions">
+            <span class="record-count">{% if ai_configured %}AI ready{% else %}Setup required{% endif %}</span>
+        </div>
+    </header>
+
+    <main class="quiz-main">
+        <section class="records-panel quiz-settings" aria-labelledby="quiz-settings-title">
+            <div class="records-panel-heading">
+                <div>
+                    <p class="students-eyebrow">QUIZ SETTINGS</p>
+                    <h2 id="quiz-settings-title">Build a quiz</h2>
+                    <p>Choose a registered subject and customize the quiz focus and level.</p>
+                </div>
+            </div>
+
+            <p class="quiz-privacy" role="note">
+    Questions are retrieved from the Smart Faculty Assistant
+    question bank. Select a subject, topic, difficulty, and
+    number of questions to begin.
+</p>
+
+            {% if error_message %}
+                <p class="message error" role="alert">{{ error_message }}</p>
+            {% endif %}
+
+            {% if not subjects %}
+                <p class="quiz-empty">
+                    Add a subject before generating a quiz.
+                    <a href="{{ url_for('subjects') }}">Manage subjects</a>
+                </p>
+            {% else %}
+                <form class="quiz-form" data-quiz-form
+                      data-endpoint="{{ url_for('generate_quiz') }}">
+                    <div class="quiz-form-grid">
+                        <div class="records-field">
+                            <label for="quiz-subject">Subject</label>
+                            <select id="quiz-subject" name="subject_id" required>
+                                <option value="">Choose a subject</option>
+                                {% for subject in subjects %}
+                                    <option value="{{ subject.subject_id }}">
+                                        {{ subject.department }} · Semester {{ subject.semester }} ·
+                                        {{ subject.subject_code }} — {{ subject.subject_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="records-field">
+                            <label for="quiz-topic">Topic (optional)</label>
+                            <input id="quiz-topic" name="topic" type="text" maxlength="120"
+                                   placeholder="e.g. Data structures">
+                        </div>
+                        <div class="records-field">
+                            <label for="quiz-difficulty">Difficulty</label>
+                            <select id="quiz-difficulty" name="difficulty">
+                                <option value="easy">Easy</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                        <div class="records-field">
+                            <label for="quiz-question-count">Number of questions</label>
+                            <select id="quiz-question-count" name="question_count">
+                                {% for count in range(3, 16) %}
+                                    <option value="{{ count }}" {% if count == 5 %}selected{% endif %}>
+                                        {{ count }} questions
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="quiz-actions">
+                        <button class="quiz-generate-button" type="submit">
+    Generate quiz
+</button>
+                    </div>
+                </form>
+            {% endif %}
+            <p class="quiz-error" data-quiz-error role="alert" hidden></p>
+        </section>
+
+        <section class="records-panel quiz-results" data-quiz-results
+                 aria-labelledby="quiz-results-title" hidden>
+            <div class="records-panel-heading quiz-results-heading">
+                <div>
+                    <p class="students-eyebrow" data-quiz-subject></p>
+                    <h2 id="quiz-results-title">Your quiz</h2>
+                    <p data-quiz-description></p>
+                </div>
+                <button class="quiz-print-button" type="button" data-quiz-print>Print / Save</button>
+            </div>
+            <form data-quiz-answer-form>
+                <div class="quiz-question-list" data-quiz-questions></div>
+                <div class="quiz-actions">
+                    <button class="quiz-submit-button" type="submit" data-quiz-submit>Check answers</button>
+                </div>
+            </form>
+            <p class="quiz-score" data-quiz-score role="status" hidden></p>
+        </section>
+    </main>
+    <script defer src="{{ url_for('static', filename='quiz.js', v='20261022-quiz') }}"></script>
+</body>
+</html>

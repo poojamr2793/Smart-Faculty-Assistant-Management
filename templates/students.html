@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students | Smart Faculty Assistant</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261018-type-system') }}">
+</head>
+
+<body>
+    {% include "_app_nav.html" %}
+    <header class="students-banner">
+        <div class="students-banner-copy">
+            <p class="students-eyebrow">ACADEMIC RECORDS</p>
+            <h1>Students</h1>
+            <p>Manage student profiles and academic placement.</p>
+        </div>
+        <div class="students-header-actions">
+            <div class="students-total" aria-label="Student directory">
+                <small>Student directory</small>
+            </div>
+            <button class="student-add-button" type="button"
+                    data-open-student-dialog aria-haspopup="dialog">
+                <span aria-hidden="true">+</span> Add student
+            </button>
+        </div>
+    </header>
+
+    <main class="students-main">
+        <section class="students-workspace">
+            {% if message and not error %}
+                <div class="message students-feedback" role="status">{{ message }}</div>
+            {% endif %}
+
+            <section class="student-records" aria-labelledby="student-records-title">
+                <div class="student-records-heading">
+                    <div>
+                        <p class="students-eyebrow">DIRECTORY</p>
+                        <h2 id="student-records-title">Student records</h2>
+                        <p>Browse and search the current student list.</p>
+                    </div>
+                </div>
+
+                <div class="student-table-wrap">
+                    <table class="students-table" data-searchable="students" data-filter-columns="3,4">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Student</th>
+                                <th scope="col">Roll number</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Semester</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Parent name</th>
+                                <th scope="col">Parent phone</th>
+                                <th scope="col">Parent email</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in student_list %}
+                            <tr>
+                                <td class="student-id">{{ student.student_id }}</td>
+                                <td class="student-name">{{ student.name }}</td>
+                                <td>{{ student.roll_number }}</td>
+                                <td>{{ student.department }}</td>
+                                <td><span class="semester-tag">{{ student.semester }}</span></td>
+                                <td>{{ student.email or '-' }}</td>
+                                <td>{{ student.parent_name or '-' }}</td>
+                                <td>{{ student.parent_phone or '-' }}</td>
+                                <td>{{ student.parent_email or '-' }}</td>
+                                <td>
+    <a href="{{ url_for('edit_student', student_id=student.student_id) }}">
+        Edit
+    </a>
+</td>
+                            </tr> 
+
+                            {% else %}
+                            <tr>
+                                <td class="student-empty" colspan="10">
+                                    <strong>No student records yet</strong>
+                                    <span>Add the first student to start the directory.</span>
+                                    <button class="student-empty-action" type="button"
+                                            data-open-student-dialog>Add student</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <dialog class="student-dialog" id="student-dialog"
+            data-open-on-load="{{ 'true' if error else 'false' }}"
+            aria-labelledby="student-dialog-title">
+        <div class="student-dialog-content">
+            <div class="student-dialog-heading">
+                <div>
+                    <p class="students-eyebrow">NEW RECORD</p>
+                    <h2 id="student-dialog-title">Add a student</h2>
+                    <p>Enter the student's core academic details.</p>
+                </div>
+                <button class="student-dialog-close" type="button"
+                        data-close-student-dialog aria-label="Close dialog">&times;</button>
+            </div>
+
+            {% if message and error %}
+                <div class="message error" role="alert">{{ message }}</div>
+            {% endif %}
+
+            <form class="student-form" method="POST" action="{{ url_for('students') }}">
+                <div class="student-form-grid">
+                    <div class="student-field">
+                        <label for="name">Student name <span>Required</span></label>
+                        <input type="text" id="name" name="name" required maxlength="150"
+                               placeholder="e.g. Amina Rao" autocomplete="name"
+                               value="{{ form_values.get('name', '') }}">
+                    </div>
+
+                    <div class="student-field">
+                        <label for="roll_number">Roll number <span>Required</span></label>
+                        <input type="text" id="roll_number" name="roll_number"
+                               required maxlength="50" placeholder="e.g. CS-2026-014"
+                               value="{{ form_values.get('roll_number', '') }}">
+                    </div>
+
+                    <div class="student-field student-field-wide">
+                        <label for="email">Student email <span>Optional</span></label>
+                        <input type="email" id="email" name="email" maxlength="150"
+                               placeholder="student@example.edu" autocomplete="email"
+                               value="{{ form_values.get('email', '') }}">
+                    </div>
+
+                    <div class="student-field">
+                        <label for="department">Department <span>Required</span></label>
+                        <input type="text" id="department" name="department"
+                               required maxlength="100" placeholder="e.g. Computer Science"
+                               value="{{ form_values.get('department', '') }}">
+                    </div>
+
+                    <div class="student-field">
+                        <label for="semester">Semester <span>Required</span></label>
+                        <select id="semester" name="semester" required>
+                            <option value="">Select semester</option>
+                            {% for semester in range(1, 9) %}
+                               <option value="{{ semester }}" {% if form_values.get('semester') == semester|string %}selected{% endif %}>Semester {{ semester }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="student-field">
+                        <label for="parent_name">Parent name <span>Optional</span></label>
+                        <input type="text" id="parent_name" name="parent_name"
+                        maxlength="100" placeholder="Enter parent name"
+                        value="{{ form_values.get('parent_name', '') }}">
+                    </div>
+
+                    <div class="student-field">
+    <label for="parent_phone">Parent phone number <span>Optional</span></label>
+    <input type="tel" id="parent_phone" name="parent_phone"
+           maxlength="20" placeholder="Enter parent phone number"
+           value="{{ form_values.get('parent_phone', '') }}">
+                </div>
+
+<div class="student-field student-field-wide">
+    <label for="parent_email">Parent email address <span>Optional</span></label>
+    <input type="email" id="parent_email" name="parent_email"
+           maxlength="150" placeholder="parent@example.com"
+           value="{{ form_values.get('parent_email', '') }}">
+</div>
+                </div>
+
+                <div class="student-modal-actions">
+                    <button class="student-cancel-button" type="button"
+                            data-close-student-dialog>Cancel</button>
+                    <button type="submit">Save student</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+</body>
+</html>

@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Faculty Assistant | Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7fc;
+            color: #243047;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #173b73, #2864bd);
+            color: white;
+            padding: 32px 7%;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #e0eaff;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 24px;
+        }
+
+        .section-heading {
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #193b70;
+        }
+
+        .section-heading p {
+            color: #718096;
+            line-height: 1.6;
+        }
+        
+/* Dashboard statistics overview */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid #e4eaf4;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 5px 18px rgba(31, 58, 99, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(31, 58, 99, 0.10);
+}
+
+.stat-label {
+    color: #718096;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    color: #193b70;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.stat-description {
+    color: #8792a5;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 580px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .module-card {
+            background: white;
+            border: 1px solid #e4eaf4;
+            border-radius: 14px;
+            padding: 25px;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            box-shadow: 0 5px 18px rgba(31, 58, 99, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(31, 58, 99, 0.12);
+        }
+
+        .module-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #eaf1ff;
+            color: #2457c5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin-bottom: 18px;
+        }
+
+        .module-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #213b65;
+        }
+
+        .module-card p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 22px;
+            flex-grow: 1;
+        }
+
+        .module-card a {
+            display: inline-block;
+            background: #2457c5;
+            color: white;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .module-card a:hover {
+            background: #193f94;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #8792a5;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .module-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 580px) {
+            .module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .container {
+                padding: 0 16px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261018-type-system') }}">
+</head>
+
+<body>
+    {% include "_app_nav.html" %}
+
+    <header class="dashboard-hero">
+        <div class="dashboard-hero-inner">
+            <div class="dashboard-greeting">
+                <p class="dashboard-eyebrow"><span></span> FACULTY WORKSPACE <span class="dashboard-eyebrow-divider">/</span> OVERVIEW</p>
+                <h1>Welcome back,<br><span>{{ user_name }}</span></h1>
+                <p class="dashboard-hero-description">Your academic operations, in one clear view.</p>
+                <p class="dashboard-date">{{ today_label }}</p>
+            </div>
+
+            <a class="dashboard-priority" href="{{ url_for('prediction') }}">
+                <span class="dashboard-priority-label">
+                    {% if support_count %}REVIEW NEEDED{% else %}SUPPORT OVERVIEW{% endif %}
+                </span>
+                <strong>{{ support_count }}</strong>
+                <span class="dashboard-priority-copy">
+                    {% if support_count == 1 %}student may need{% else %}students may need{% endif %} academic support
+                </span>
+                <span class="dashboard-priority-link">Open review queue <span aria-hidden="true">→</span></span>
+                <span class="dashboard-priority-index" aria-hidden="true">01</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <section class="dashboard-section" aria-labelledby="dashboard-snapshot-title">
+            <div class="dashboard-section-heading">
+                <div>
+                    <p class="dashboard-section-kicker">CAMPUS SNAPSHOT</p>
+                    <h2 id="dashboard-snapshot-title">Academic overview</h2>
+                </div>
+                <span class="dashboard-updated">Updated {{ today_label }}</span>
+            </div>
+
+            <div class="dashboard-stat-grid">
+                <a class="dashboard-stat stat-students" href="{{ url_for('students') }}">
+                    <span class="dashboard-stat-index">01 / DIRECTORY</span>
+                    <strong>{{ student_count }}</strong>
+                    <span class="dashboard-stat-label">Students</span>
+                    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+                </a>
+                
+<a class="dashboard-stat stat-attendance" href="{{ url_for('attendance') }}">
+    <span class="dashboard-stat-index">06 / PERFORMANCE</span>
+    <strong>{{ average_attendance }}%</strong>
+    <span class="dashboard-stat-label">Average Attendance</span>
+    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+</a>
+
+<a class="dashboard-stat stat-marks" href="{{ url_for('marks') }}">
+    <span class="dashboard-stat-index">07 / PERFORMANCE</span>
+    <strong>{{ average_marks }}%</strong>
+    <span class="dashboard-stat-label">Average Marks</span>
+    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+</a>
+
+                <a class="dashboard-stat stat-faculty" href="{{ url_for('faculty') }}">
+                    <span class="dashboard-stat-index">02 / PEOPLE</span>
+                    <strong>{{ faculty_count }}</strong>
+                    <span class="dashboard-stat-label">Faculty members</span>
+                    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-stat stat-subjects" href="{{ url_for('subjects') }}">
+                    <span class="dashboard-stat-index">03 / CURRICULUM</span>
+                    <strong>{{ subject_count }}</strong>
+                    <span class="dashboard-stat-label">Subjects</span>
+                    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-stat stat-attendance" href="{{ url_for('attendance') }}">
+                    <span class="dashboard-stat-index">04 / PARTICIPATION</span>
+                    <strong>{{ attendance_count }}</strong>
+                    <span class="dashboard-stat-label">Attendance records</span>
+                    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-stat stat-marks" href="{{ url_for('marks') }}">
+                    <span class="dashboard-stat-index">05 / ASSESSMENT</span>
+                    <strong>{{ marks_count }}</strong>
+                    <span class="dashboard-stat-label">Marks records</span>
+                    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-stat stat-students" href="{{ url_for('parent_notifications') }}">
+    <span class="dashboard-stat-index">08 / PARENT ALERTS</span>
+    <strong>{{ notification_count }}</strong>
+    <span class="dashboard-stat-label">Total Parent Notifications</span>
+    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+</a>
+
+<a class="dashboard-stat stat-attendance" href="{{ url_for('parent_notifications') }}">
+    <span class="dashboard-stat-index">09 / EMAIL STATUS</span>
+    <strong>{{ emails_sent }}</strong>
+    <span class="dashboard-stat-label">Emails Successfully Sent</span>
+    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+</a>
+
+<a class="dashboard-stat stat-marks" href="{{ url_for('parent_notifications') }}">
+    <span class="dashboard-stat-index">10 / EMAIL STATUS</span>
+    <strong>{{ emails_pending }}</strong>
+    <span class="dashboard-stat-label">Emails Pending</span>
+    <span class="dashboard-stat-arrow" aria-hidden="true">↗</span>
+</a>
+            </div>
+        </section>
+
+        <section class="dashboard-section dashboard-work-areas" aria-labelledby="dashboard-work-title">
+            <div class="dashboard-section-heading">
+                <div>
+                    <p class="dashboard-section-kicker">YOUR WORK AREAS</p>
+                    <h2 id="dashboard-work-title">Choose where to work</h2>
+                </div>
+                <span class="dashboard-work-count">10 MODULES</span>
+            </div>
+
+            <div class="dashboard-module-grid">
+                <a class="dashboard-module module-people" href="{{ url_for('students') }}">
+                    <span class="dashboard-module-code">01</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">DIRECTORY</span>
+                        <strong>Students</strong>
+                        <span>Profiles, departments, and semester details</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-people" href="{{ url_for('faculty') }}">
+                    <span class="dashboard-module-code">02</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">PEOPLE</span>
+                        <strong>Faculty</strong>
+                        <span>Faculty profiles and contact information</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-curriculum" href="{{ url_for('subjects') }}">
+                    <span class="dashboard-module-code">03</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">CURRICULUM</span>
+                        <strong>Subjects</strong>
+                        <span>Courses, semesters, and faculty assignments</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-activity" href="{{ url_for('attendance') }}">
+                    <span class="dashboard-module-code">04</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">PARTICIPATION</span>
+                        <strong>Attendance</strong>
+                        <span>Class totals and attendance summaries</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-activity" href="{{ url_for('marks') }}">
+                    <span class="dashboard-module-code">05</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">ASSESSMENT</span>
+                        <strong>Marks</strong>
+                        <span>Exam results and student scores</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-analysis" href="{{ url_for('prediction') }}">
+                    <span class="dashboard-module-code">06</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">STUDENT SUCCESS</span>
+                        <strong>Support insights</strong>
+                        <span>Prioritized review and early indicators</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-analysis" href="{{ url_for('timetable') }}">
+                    <span class="dashboard-module-code">07</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">ACADEMIC PLANNING</span>
+                        <strong>Timetable generator</strong>
+                        <span>Create a balanced weekly schedule for your subjects</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-analysis" href="{{ url_for('quiz_generator') }}">
+                    <span class="dashboard-module-code">08</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">ASSESSMENT DESIGN</span>
+                        <strong>Quiz generator</strong>
+                        <span>Generate and take subject-based multiple-choice quizzes</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-analysis" href="{{ url_for('assistant') }}">
+                    <span class="dashboard-module-code">09</span>
+                    <span class="dashboard-module-copy">
+                        <span class="dashboard-module-category">FACULTY SUPPORT</span>
+                        <strong>AI Chat</strong>
+                        <span>Ask questions and get help with academic workflows</span>
+                    </span>
+                    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="dashboard-module module-analysis" href="{{ url_for('chat_history') }}">
+    <span class="dashboard-module-code">10</span>
+    <span class="dashboard-module-copy">
+        <span class="dashboard-module-category">FACULTY SUPPORT</span>
+        <strong>Chat History</strong>
+        <span>View your previous AI chatbot conversations</span>
+    </span>
+    <span class="dashboard-module-arrow" aria-hidden="true">↗</span>
+</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="dashboard-footer">
+        <span>SMART FACULTY ASSISTANT</span>
+        <span>Academic operations workspace</span>
+    </footer>
+
+</body>
+</html>

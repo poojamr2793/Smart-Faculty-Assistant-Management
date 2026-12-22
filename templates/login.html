@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #123b66, #647fd4);
+        }
+
+        .login-box {
+            background: white;
+            width: 360px;
+            max-width: 92%;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px #00000030;
+        }
+
+        h1 {
+            text-align: center;
+            color: #123b66;
+            font-size: 25px;
+        }
+
+        p {
+            text-align: center;
+            color: #64748b;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 7px;
+            background: #123b66;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d528b;
+        }
+
+        .message {
+            color: #b91c1c;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261018-type-system') }}">
+</head>
+
+<body class="login-page">
+    <main class="login-layout">
+        <section class="login-intro">
+            <a class="app-brand" href="/">
+                <span class="brand-mark" aria-hidden="true">SF</span>
+                <span>Smart Faculty <strong>Assistant</strong></span>
+            </a>
+            <div class="login-copy">
+                <p class="eyebrow">FACULTY WORKSPACE</p>
+                <h1>Clarity for every campus day.</h1>
+                <p>Keep student records, attendance, and academic performance moving together.</p>
+            </div>
+            <ul class="login-tags" aria-label="Workspace areas">
+                <li>STUDENT RECORDS</li>
+                <li>ATTENDANCE</li>
+                <li>PERFORMANCE</li>
+            </ul>
+        </section>
+
+        <section class="login-box" aria-labelledby="login-title">
+            <div class="login-mark" aria-hidden="true">SF</div>
+            <p class="eyebrow">SMART FACULTY ASSISTANT</p>
+            <h2 id="login-title">Welcome back</h2>
+            <p>Sign in to your academic dashboard.</p>
+
+            <form method="POST" action="/login">
+            <div class="login-form-tools">
+                <span>Appearance</span>
+                <button class="theme-toggle login-form-theme" type="button" data-theme-toggle
+                        aria-label="Switch to dark mode" aria-pressed="false">
+                    <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+                    <span class="theme-toggle-label">Dark</span>
+                </button>
+            </div>
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                autocomplete="username"
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button type="submit">Login</button>
+            </form>
+
+            {% if message %}
+                <div class="message" role="alert">{{ message }}</div>
+            {% endif %}
+        </section>
+    </main>
+    <script defer src="{{ url_for('static', filename='app.js', v='20261018-7') }}"></script>
+</body>
+</html>

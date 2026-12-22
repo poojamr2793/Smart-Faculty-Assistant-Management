@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f4f7fb;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        input, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 6px;
+        }
+
+        button {
+            margin-top: 20px;
+            background: #2457c5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2457c5;
+            color: white;
+        }
+
+        .message { color: green; }
+        .error { color: #b00020; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261018-type-system') }}">
+</head>
+
+<body>
+    {% include "_app_nav.html" %}
+    <header class="records-banner">
+        <div>
+            <p class="students-eyebrow">ACADEMIC OPERATIONS</p>
+            <h1>Faculty</h1>
+            <p>Manage faculty profiles and department information.</p>
+        </div>
+        <div class="records-header-actions">
+            <span class="record-count">Faculty directory</span>
+            <button class="record-add-button" type="button"
+                    data-open-dialog="faculty-dialog" aria-haspopup="dialog">
+                <span aria-hidden="true">+</span> Add faculty
+            </button>
+        </div>
+    </header>
+
+    <main class="records-main">
+        {% if message and not error %}
+            <div class="message records-feedback" role="status">{{ message }}</div>
+        {% endif %}
+        <section class="records-panel" aria-labelledby="faculty-records-title">
+            <div class="records-panel-heading">
+                <div>
+                    <p class="students-eyebrow">PEOPLE DIRECTORY</p>
+                    <h2 id="faculty-records-title">Faculty members</h2>
+                    <p>Search registered faculty by name, email, or department.</p>
+                </div>
+            </div>
+            <div class="records-table-wrap">
+                <table data-searchable="faculty" data-filter-columns="3,4">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Department</th>
+                            <th scope="col">Designation</th>
+                            <th scope="col">Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for member in faculty_records %}
+                        <tr>
+                            <td>{{ member.faculty_id }}</td>
+                            <td>{{ member.name }}</td>
+                            <td>{{ member.email }}</td>
+                            <td>{{ member.department }}</td>
+                            <td>{{ member.designation }}</td>
+                            <td>{{ member.phone }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td class="records-empty" colspan="6">
+                                No faculty records yet.
+                                <button class="student-empty-action" type="button"
+                                        data-open-dialog="faculty-dialog">Add faculty</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="records-dialog" id="faculty-dialog"
+            data-record-dialog data-open-on-load="{{ 'true' if error else 'false' }}"
+            aria-labelledby="faculty-dialog-title">
+        <div class="records-dialog-content">
+            <div class="records-dialog-heading">
+                <div>
+                    <p class="students-eyebrow">NEW PROFILE</p>
+                    <h2 id="faculty-dialog-title">Add faculty member</h2>
+                    <p>Enter the faculty member's contact and role details.</p>
+                </div>
+                <button class="records-dialog-close" type="button" data-close-dialog
+                        aria-label="Close dialog">&times;</button>
+            </div>
+            {% if message and error %}
+                <div class="message error" role="alert">{{ message }}</div>
+            {% endif %}
+            <form class="records-form" method="POST" action="{{ url_for('faculty') }}">
+                <div class="records-form-grid">
+                    <div class="records-field">
+                        <label for="name">Full name</label>
+                        <input id="name" name="name" type="text" required
+                               value="{{ form_values.get('name', '') }}">
+                    </div>
+                    <div class="records-field">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" required
+                               value="{{ form_values.get('email', '') }}">
+                    </div>
+                    <div class="records-field">
+                        <label for="department">Department</label>
+                        <input id="department" name="department" type="text" required
+                               value="{{ form_values.get('department', '') }}">
+                    </div>
+                    <div class="records-field">
+                        <label for="designation">Designation</label>
+                        <input id="designation" name="designation" type="text" required
+                               value="{{ form_values.get('designation', '') }}">
+                    </div>
+                    <div class="records-field">
+                        <label for="phone">Phone number</label>
+                        <input id="phone" name="phone" type="tel" required
+                               value="{{ form_values.get('phone', '') }}">
+                    </div>
+                    <div class="records-field">
+                        <label for="password">Initial password</label>
+                        <input id="password" name="password" type="password"
+                               minlength="8" required autocomplete="new-password">
+                    </div>
+                </div>
+                <div class="records-modal-actions">
+                    <button class="records-cancel-button" type="button" data-close-dialog>Cancel</button>
+                    <button type="submit">Save faculty</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+</body>
+</html>

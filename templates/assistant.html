@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat | Smart Faculty Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261022-chat') }}">
+</head>
+<body>
+    {% include "_app_nav.html" %}
+
+    <header class="records-banner">
+        <div>
+            <p class="students-eyebrow">FACULTY SUPPORT</p>
+            <h1>AI Chat</h1>
+            <p>Ask questions about teaching, academic planning, and using your faculty workspace.</p>
+        </div>
+        <div class="records-header-actions">
+            <span class="record-count">{% if ai_configured %}AI ready{% else %}Setup required{% endif %}</span>
+        </div>
+    </header>
+
+    <main class="assistant-main">
+        <section class="records-panel assistant-chat-panel" aria-label="AI chat">
+            <div class="assistant-privacy" role="note">
+                Your messages are sent to the configured AI provider. Do not include student names, IDs, grades, or other personal information.
+            </div>
+
+            {% if not ai_configured %}
+                <p class="assistant-setup" role="status">
+                    To enable replies, set <code>AI_API_KEY</code> in your <code>.env</code> file and restart Flask.
+                    The configured OpenAI-compatible API may require billing and available quota.
+                </p>
+            {% endif %}
+
+            <div class="assistant-messages" data-chat-messages aria-live="polite" aria-relevant="additions">
+                <article class="assistant-message assistant-message-bot">
+                    <span class="assistant-message-label">Assistant</span>
+                    <p>Hello! I can help with teaching ideas, lesson planning, and questions about using this app. What would you like help with?</p>
+                </article>
+            </div>
+
+            <div class="assistant-suggestions" aria-label="Suggested questions">
+                <button type="button" data-chat-suggestion="Help me outline a lesson plan for a 50-minute class.">Plan a lesson</button>
+                <button type="button" data-chat-suggestion="Suggest interactive ways to review a topic with students.">Suggest class activities</button>
+                <button type="button" data-chat-suggestion="How can I use the timetable and quiz generator in this app?">Help with this app</button>
+            </div>
+
+            <form class="assistant-form" data-chat-form data-endpoint="{{ url_for('assistant_chat') }}">
+                <label class="sr-only" for="assistant-message">Your message</label>
+                <textarea id="assistant-message" name="message" rows="1" maxlength="2000"
+                          placeholder="Ask the assistant..." required></textarea>
+                <button type="submit" data-chat-submit aria-label="Send message">Send</button>
+            </form>
+            <p class="assistant-form-hint">Enter to send · Shift + Enter for a new line</p>
+            <p class="assistant-error" data-chat-error role="alert" hidden></p>
+        </section>
+    </main>
+    <script defer src="{{ url_for('static', filename='chat.js', v='20261022-chat') }}"></script>
+</body>
+</html>

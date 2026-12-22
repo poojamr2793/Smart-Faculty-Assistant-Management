@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Support Insights | Smart Faculty Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f3f6fc;
+            color: #243047;
+        }
+
+        h1 {
+            color: #244a85;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #65718a;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(25, 50, 90, 0.07);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e4e9f2;
+            text-align: left;
+        }
+
+        th {
+            background: #2457c5;
+            color: white;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f6f8fd;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .strong {
+            background: #d9f5e5;
+            color: #17683b;
+        }
+
+        .support {
+            background: #ffe2e2;
+            color: #a52222;
+        }
+
+        .satisfactory {
+            background: #fff0cc;
+            color: #875900;
+        }
+
+        .insufficient {
+            background: #e8eaf0;
+            color: #4e596b;
+        }
+
+        .progress-container {
+            width: 100%;
+            min-width: 100px;
+            height: 10px;
+            background: #e8edf5;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .marks-bar {
+            background: #2457c5;
+        }
+
+        .attendance-bar {
+            background: #15966b;
+        }
+
+        .progress-value {
+            font-size: 12px;
+            font-weight: bold;
+            color: #526078;
+        }
+
+        .note {
+            color: #65718a;
+            line-height: 1.6;
+        }
+
+        .guidance {
+            margin-top: 20px;
+            padding: 16px;
+            border-left: 4px solid #2457c5;
+            background: #f0f5ff;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            display: inline-block;
+            background: #2457c5;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+        }
+
+        .back-link:hover {
+            background: #193f94;
+        }
+
+        .export-button {
+            display: inline-block;
+            padding: 11px 18px;
+            background-color: #2457c5;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .export-button:hover {
+            background-color: #193f94;
+        }
+
+
+        @media (max-width: 650px) {
+            body {
+                margin: 10px auto;
+                padding: 12px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            th,
+            td {
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261018-type-system') }}">
+
+</head>
+
+<body>
+    {% include "_app_nav.html" %}
+
+    <header class="records-banner analysis-banner">
+        <div>
+            <p class="students-eyebrow">FACULTY REVIEW</p>
+            <h1>Student support insights</h1>
+            <p>Find attendance and assessment concerns early, with a reason for every flag.</p>
+        </div>
+        <div class="records-header-actions">
+            <span class="record-count">Student review queue</span>
+            <a href="{{ url_for('export_performance') }}" class="export-button">
+                Export report
+            </a>
+        </div>
+    </header>
+
+    <main class="analysis-main">
+        {% if message %}
+            <div class="message records-feedback" role="status">{{ message }}</div>
+        {% endif %}
+
+        <section class="analysis-summary-grid" aria-label="Student risk summary">
+            <article class="analysis-summary-card summary-urgent">
+                <span class="analysis-summary-label">Urgent review</span>
+                <strong class="analysis-summary-value">{{ priority_counts["Urgent review"] }}</strong>
+                <span class="analysis-summary-note">Low marks and attendance</span>
+            </article>
+            <article class="analysis-summary-card summary-support">
+                <span class="analysis-summary-label">Low marks</span>
+                <strong class="analysis-summary-value">{{ issue_counts.low_marks }}</strong>
+                <span class="analysis-summary-note">Below 40% support threshold</span>
+            </article>
+            <article class="analysis-summary-card summary-attendance">
+                <span class="analysis-summary-label">Low attendance</span>
+                <strong class="analysis-summary-value">{{ issue_counts.low_attendance }}</strong>
+                <span class="analysis-summary-note">Below 75% support threshold</span>
+            </article>
+            <article class="analysis-summary-card summary-data">
+                <span class="analysis-summary-label">Data incomplete</span>
+                <strong class="analysis-summary-value">{{ priority_counts["Data incomplete"] }}</strong>
+                <span class="analysis-summary-note">No other support flag identified</span>
+            </article>
+        </section>
+
+        <section class="card analysis-review" aria-labelledby="review-queue-title">
+            <div class="analysis-section-heading">
+                <div>
+                    <p class="students-eyebrow">PRIORITIZED FOLLOW-UP</p>
+                    <h2 id="review-queue-title">Faculty review queue</h2>
+                    <p>Students are ordered by urgency. Review the listed signal before deciding on support.</p>
+                </div>
+            </div>
+            <div class="table-container analysis-table-wrap">
+                <table class="analysis-table" data-searchable="student issues" data-filter-columns="0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Priority</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Marks</th>
+                            <th scope="col">Attendance</th>
+                            <th scope="col">Issue identified</th>
+                            <th scope="col">Suggested follow-up</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in predictions %}
+                        <tr>
+                            <td>
+                                <span class="risk-pill {{ student.priority|lower|replace(' ', '-') }}">
+                                    {{ student.priority }}
+                                </span>
+                            </td>
+                            <td>
+                                <strong class="analysis-student-name">{{ student.name }}</strong>
+                                <span class="analysis-roll-number">{{ student.roll_number }}</span>
+                            </td>
+                            <td>{{ student.marks_percentage }}{% if student.marks_percentage != "N/A" %}%{% endif %}</td>
+                            <td>{{ student.attendance_percentage }}{% if student.attendance_percentage != "N/A" %}%{% endif %}</td>
+                            <td>
+                                <ul class="issue-list">
+                                    {% for issue in student.issues %}
+                                        <li>{{ issue }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                            <td class="analysis-next-step">{{ student.next_step }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td class="records-empty" colspan="6">No student data is available for review.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="analysis-chart-grid" aria-label="Performance charts">
+            <article class="card analysis-chart-card">
+                <div class="analysis-section-heading">
+                    <div>
+                        <p class="students-eyebrow">COHORT OVERVIEW</p>
+                        <h2>Performance categories</h2>
+                    </div>
+                </div>
+                <p class="note">Rule-based classification using the current marks and attendance thresholds.</p>
+                <div class="analysis-doughnut-wrap">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </article>
+            <article class="card analysis-chart-card">
+                <div class="analysis-section-heading">
+                    <div>
+                        <p class="students-eyebrow">STUDENT COMPARISON</p>
+                        <h2>Marks and attendance distribution</h2>
+                    </div>
+                </div>
+                <p class="note">Each bubble groups students into 10-point bands. Size shows group size; color intensity shows the share below support thresholds.</p>
+                <div class="analysis-chart-legend" aria-label="Risk threshold legend">
+                    <span><i class="legend-support"></i>At least one support threshold missed</span>
+                    <span><i class="legend-watch"></i>Below strong-performance target</span>
+                    <span><i class="legend-track"></i>On track</span>
+                </div>
+                <div class="analysis-comparison-wrap">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+                <p class="analysis-chart-footnote">Support thresholds: marks below 40% or attendance below 75%. Students with missing data are excluded from this plot and remain listed in the review queue.</p>
+            </article>
+        </section>
+
+        <aside class="guidance analysis-guidance">
+            <strong>How to interpret the review queue</strong>
+            <ul>
+                <li><strong>Urgent review:</strong> both marks are below 40% and attendance is below 75%.</li>
+                <li><strong>Support review:</strong> at least one support threshold is missed.</li>
+                <li><strong>Monitor:</strong> measures are above support thresholds but below strong-performance targets (75% marks, 85% attendance).</li>
+                <li><strong>Data incomplete:</strong> marks or attendance are missing and no known support-threshold breach is present.</li>
+            </ul>
+            <p class="note">These transparent indicators are not a trained prediction model. Confirm the underlying records and discuss context with each student before acting.</p>
+        </aside>
+    </main>
+
+    <script>
+        const performanceCounts = {{ performance_counts | tojson }};
+        const themeToken = (name) => (
+            getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+        );
+        const getBubbleColors = (points) => {
+            const supportColor = themeToken("--chart-support-rgb");
+            const monitorColor = themeToken("--chart-monitor-rgb");
+            return points.map((point) => {
+                if (point.support) {
+                    const intensity = point.support / point.count;
+                    return `rgba(${supportColor}, ${(0.24 + intensity * 0.66).toFixed(2)})`;
+                }
+                if (point.monitor) {
+                    const intensity = point.monitor / point.count;
+                    return `rgba(${monitorColor}, ${(0.24 + intensity * 0.66).toFixed(2)})`;
+                }
+                return themeToken("--chart-track");
+            });
+        };
+
+        const chartCanvas = document.getElementById("performanceChart");
+        let performanceChart = null;
+
+        if (chartCanvas) {
+            performanceChart = new Chart(chartCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: [
+                        "Strong Performance",
+                        "Satisfactory Performance",
+                        "Needs Academic Support",
+                        "Insufficient Data"
+                    ],
+                    datasets: [{
+                        data: [
+                            performanceCounts["Strong Performance"],
+                            performanceCounts["Satisfactory Performance"],
+                            performanceCounts["Needs Academic Support"],
+                            performanceCounts["Insufficient Data"]
+                        ],
+                        backgroundColor: [
+                            themeToken("--chart-strong"),
+                            themeToken("--chart-satisfactory"),
+                            themeToken("--chart-support"),
+                            themeToken("--chart-insufficient")
+                        ],
+                        borderWidth: 2,
+                            borderColor: themeToken("--app-paper")
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { color: themeToken("--app-ink") }
+                        }
+                    }
+                }
+            });
+        }
+
+        const comparisonCanvas = document.getElementById("comparisonChart");
+        const chartBuckets = {{ chart_buckets | tojson }};
+        let comparisonChart = null;
+
+        if (comparisonCanvas) {
+            const points = chartBuckets.map((bucket) => ({
+                ...bucket,
+                r: Math.min(27, 5 + Math.sqrt(bucket.count) * 2.4),
+            }));
+
+            comparisonChart = new Chart(comparisonCanvas, {
+                type: "bubble",
+                data: {
+                    datasets: [{
+                        label: "Student group",
+                        data: points,
+                        backgroundColor: getBubbleColors(points),
+                        borderColor: themeToken("--app-paper"),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 100,
+                            ticks: { stepSize: 10, color: themeToken("--app-muted") },
+                            title: { display: true, text: "Average marks (%)", color: themeToken("--app-ink") },
+                            grid: { color: themeToken("--chart-grid") }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: { stepSize: 10, color: themeToken("--app-muted") },
+                            title: { display: true, text: "Attendance (%)", color: themeToken("--app-ink") },
+                            grid: { color: themeToken("--chart-grid") }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: themeToken("--app-paper"),
+                            titleColor: themeToken("--app-ink"),
+                            bodyColor: themeToken("--app-ink"),
+                            borderColor: themeToken("--app-line"),
+                            borderWidth: 1,
+                            callbacks: {
+                                label: (context) => {
+                                    const point = context.raw;
+                                    const endMarks = Math.min(100, point.marksBand + 10);
+                                    const endAttendance = Math.min(100, point.attendanceBand + 10);
+                                    return [
+                                        `${point.count} student${point.count === 1 ? "" : "s"}`,
+                                        `Marks: ${point.marksBand}-${endMarks}%`,
+                                        `Attendance: ${point.attendanceBand}-${endAttendance}%`,
+                                        `${point.support} below a support threshold`
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const updateAnalysisChartTheme = () => {
+            const ink = themeToken("--app-ink");
+            const muted = themeToken("--app-muted");
+            const paper = themeToken("--app-paper");
+            const line = themeToken("--app-line");
+
+            if (performanceChart) {
+                performanceChart.data.datasets[0].backgroundColor = [
+                    themeToken("--chart-strong"),
+                    themeToken("--chart-satisfactory"),
+                    themeToken("--chart-support"),
+                    themeToken("--chart-insufficient")
+                ];
+                performanceChart.data.datasets[0].borderColor = paper;
+                performanceChart.options.plugins.legend.labels.color = ink;
+                performanceChart.update("none");
+            }
+
+            if (comparisonChart) {
+                comparisonChart.data.datasets[0].backgroundColor = getBubbleColors(
+                    comparisonChart.data.datasets[0].data
+                );
+                comparisonChart.data.datasets[0].borderColor = paper;
+                for (const axis of ["x", "y"]) {
+                    comparisonChart.options.scales[axis].ticks.color = muted;
+                    comparisonChart.options.scales[axis].title.color = ink;
+                    comparisonChart.options.scales[axis].grid.color = themeToken("--chart-grid");
+                }
+                comparisonChart.options.plugins.tooltip.backgroundColor = paper;
+                comparisonChart.options.plugins.tooltip.titleColor = ink;
+                comparisonChart.options.plugins.tooltip.bodyColor = ink;
+                comparisonChart.options.plugins.tooltip.borderColor = line;
+                comparisonChart.update("none");
+            }
+        };
+
+        document.addEventListener("app-theme-change", updateAnalysisChartTheme);
+        updateAnalysisChartTheme();
+
+    </script>
+
+</body>
+
+</html>

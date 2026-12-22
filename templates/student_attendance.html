@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Attendance</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #263b80;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #263b80;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        .low {
+            color: red;
+            font-weight: bold;
+        }
+
+        .good {
+            color: green;
+            font-weight: bold;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 18px;
+            background: #263b80;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Attendance</h1>
+    <p>View your subject-wise attendance details.</p>
+
+    {% if attendance %}
+
+    <table>
+        <tr>
+            <th>Subject</th>
+            <th>Total Classes</th>
+            <th>Attended Classes</th>
+            <th>Attendance Percentage</th>
+        </tr>
+
+        {% for record in attendance %}
+        <tr>
+            <td>{{ record.subject }}</td>
+            <td>{{ record.total_classes }}</td>
+            <td>{{ record.attended_classes }}</td>
+            <td class="{% if record.percentage is not none and record.percentage < 75 %}low{% else %}good{% endif %}">
+                {{ record.percentage if record.percentage is not none else "N/A" }}%
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <p>No attendance records are available yet.</p>
+
+    {% endif %}
+
+    <a href="{{ url_for('student_dashboard') }}">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

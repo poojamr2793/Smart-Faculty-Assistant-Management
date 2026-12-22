@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subject Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f4f7fb;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        input, select, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 6px;
+        }
+
+        button {
+            margin-top: 20px;
+            background: #2457c5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2457c5;
+            color: white;
+        }
+
+        .message { color: green; }
+        .error { color: #b00020; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261018-type-system') }}">
+</head>
+
+<body>
+    {% include "_app_nav.html" %}
+    <header class="records-banner">
+        <div>
+            <p class="students-eyebrow">ACADEMIC OPERATIONS</p>
+            <h1>Subjects</h1>
+            <p>Manage the curriculum and connect each subject to its faculty.</p>
+        </div>
+        <div class="records-header-actions">
+            <span class="record-count">Curriculum directory</span>
+            <button class="record-add-button" type="button"
+                    data-open-dialog="subjects-dialog" aria-haspopup="dialog">
+                <span aria-hidden="true">+</span> Add subject
+            </button>
+        </div>
+    </header>
+
+    <main class="records-main">
+        {% if message and not error %}
+            <div class="message records-feedback" role="status">{{ message }}</div>
+        {% endif %}
+        <section class="records-panel" aria-labelledby="subjects-records-title">
+            <div class="records-panel-heading">
+                <div>
+                    <p class="students-eyebrow">CURRICULUM DIRECTORY</p>
+                    <h2 id="subjects-records-title">Registered subjects</h2>
+                    <p>Search by subject, code, department, or assigned faculty.</p>
+                </div>
+            </div>
+            <div class="records-table-wrap">
+                <table data-searchable="subjects" data-filter-columns="2,3,4">
+                    <thead>
+                        <tr>
+                            <th scope="col">Code</th>
+                            <th scope="col">Subject</th>
+                            <th scope="col">Department</th>
+                            <th scope="col">Semester</th>
+                            <th scope="col">Faculty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for subject in subject_records %}
+                        <tr>
+                            <td>{{ subject.subject_code }}</td>
+                            <td>{{ subject.subject_name }}</td>
+                            <td>{{ subject.department }}</td>
+                            <td>{{ subject.semester }}</td>
+                            <td>{{ subject.faculty_name or "Not assigned" }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td class="records-empty" colspan="5">
+                                No subjects found.
+                                <button class="student-empty-action" type="button"
+                                        data-open-dialog="subjects-dialog">Add subject</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="records-dialog" id="subjects-dialog"
+            data-record-dialog data-open-on-load="{{ 'true' if error else 'false' }}"
+            aria-labelledby="subjects-dialog-title">
+        <div class="records-dialog-content">
+            <div class="records-dialog-heading">
+                <div>
+                    <p class="students-eyebrow">NEW CURRICULUM ITEM</p>
+                    <h2 id="subjects-dialog-title">Add subject</h2>
+                    <p>Set the subject details and assign a faculty member.</p>
+                </div>
+                <button class="records-dialog-close" type="button" data-close-dialog
+                        aria-label="Close dialog">&times;</button>
+            </div>
+            {% if message and error %}
+                <div class="message error" role="alert">{{ message }}</div>
+            {% endif %}
+            <form class="records-form" method="POST" action="{{ url_for('subjects') }}">
+                <div class="records-form-grid">
+                    <div class="records-field">
+                        <label for="subject_code">Subject code</label>
+                        <input id="subject_code" name="subject_code" type="text" required
+                               value="{{ form_values.get('subject_code', '') }}">
+                    </div>
+                    <div class="records-field">
+                        <label for="subject_name">Subject name</label>
+                        <input id="subject_name" name="subject_name" type="text" required
+                               value="{{ form_values.get('subject_name', '') }}">
+                    </div>
+                    <div class="records-field">
+                        <label for="department">Department</label>
+                        <input id="department" name="department" type="text" required
+                               value="{{ form_values.get('department', '') }}">
+                    </div>
+                    <div class="records-field">
+                        <label for="semester">Semester</label>
+                        <input id="semester" name="semester" type="number"
+                               min="1" max="12" required
+                               value="{{ form_values.get('semester', '') }}">
+                    </div>
+                    <div class="records-field records-field-wide">
+                        <label for="faculty_id">Assigned faculty</label>
+                        <select id="faculty_id" name="faculty_id" required>
+                            <option value="">Choose faculty</option>
+                            {% for member in faculty_records %}
+                                <option value="{{ member.faculty_id }}" {% if form_values.get('faculty_id') == member.faculty_id|string %}selected{% endif %}>
+                                    {{ member.name }} — {{ member.department }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="records-modal-actions">
+                    <button class="records-cancel-button" type="button" data-close-dialog>Cancel</button>
+                    <button type="submit">Save subject</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+</body>
+</html>
+

@@ -1,0 +1,68 @@
+<nav class="app-nav" aria-label="Main navigation">
+    <a class="app-brand" href="{{ url_for('home') }}">
+        <span class="brand-mark" aria-hidden="true">SF</span>
+        <span>Smart Faculty <strong>Assistant</strong></span>
+    </a>
+
+    <div class="app-nav-links">
+        <a class="{% if request.endpoint == 'home' %}is-active{% endif %}"
+   href="{{ url_for('home') }}"
+   {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>
+    <span>Home</span>
+</a>
+        <a class="{% if request.endpoint == 'students' %}is-active{% endif %}" href="{{ url_for('students') }}">Students</a>
+        <a class="{% if request.endpoint == 'attendance' %}is-active{% endif %}" href="{{ url_for('attendance') }}">Attendance</a>
+        <a class="{% if request.endpoint == 'marks' %}is-active{% endif %}" href="{{ url_for('marks') }}">Marks</a>
+        <a class="{% if request.endpoint == 'faculty' %}is-active{% endif %}" href="{{ url_for('faculty') }}">Faculty</a>
+        <a class="{% if request.endpoint == 'subjects' %}is-active{% endif %}" href="{{ url_for('subjects') }}">Subjects</a>
+        <a class="{% if request.endpoint in ['prediction', 'export_performance'] %}is-active{% endif %}" href="{{ url_for('prediction') }}">Analysis</a>
+        <a class="{% if request.endpoint == 'parent_notifications' %}is-active{% endif %}"
+   href="{{ url_for('parent_notifications') }}">Parent Alerts</a>
+        <a class="{% if request.endpoint == 'timetable' %}is-active{% endif %}" href="{{ url_for('timetable') }}">Timetable</a>
+        <a class="{% if request.endpoint == 'quiz_generator' %}is-active{% endif %}" href="{{ url_for('quiz_generator') }}">Quiz Generator</a>
+        <a class="{% if request.endpoint == 'assistant' %}is-active{% endif %}" href="{{ url_for('assistant') }}">AI Chat</a>
+    </div>
+
+    <button class="theme-toggle" type="button" data-theme-toggle
+            aria-label="Switch to dark mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-label">Dark</span>
+    </button>
+    <a class="app-logout" href="{{ url_for('logout') }}">Log out</a>
+</nav>
+
+<nav class="mobile-nav" aria-label="Mobile navigation">
+    <a class="{% if request.endpoint == 'home' %}is-active{% endif %}"
+       href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>
+        <span>Home</span>
+    </a>
+    <a class="{% if request.endpoint == 'students' %}is-active{% endif %}"
+       href="{{ url_for('students') }}" {% if request.endpoint == 'students' %}aria-current="page"{% endif %}>
+        <span>Students</span>
+    </a>
+    <a class="{% if request.endpoint == 'attendance' %}is-active{% endif %}"
+       href="{{ url_for('attendance') }}" {% if request.endpoint == 'attendance' %}aria-current="page"{% endif %}>
+        <span>Attend.</span>
+    </a>
+    <a class="{% if request.endpoint == 'marks' %}is-active{% endif %}"
+       href="{{ url_for('marks') }}" {% if request.endpoint == 'marks' %}aria-current="page"{% endif %}>
+        <span>Marks</span>
+    </a>
+    <button class="mobile-nav-more {% if request.endpoint in ['faculty', 'subjects', 'prediction', 'export_performance', 'timetable', 'quiz_generator', 'assistant'] %}is-active{% endif %}"
+            type="button" data-mobile-more aria-expanded="false" aria-controls="mobile-more-menu">
+        <span>More</span>
+    </button>
+</nav>
+
+<div class="mobile-more-menu" id="mobile-more-menu" hidden>
+    <a href="{{ url_for('faculty') }}">Faculty</a>
+    <a href="{{ url_for('subjects') }}">Subjects</a>
+    <a href="{{ url_for('prediction') }}">Analysis</a>
+    <a href="{{ url_for('parent_notifications') }}">Parent Alerts</a>
+    <a href="{{ url_for('timetable') }}">Timetable</a>
+    <a href="{{ url_for('quiz_generator') }}">Quiz Generator</a>
+    <a href="{{ url_for('assistant') }}">AI Chat</a>
+    <a class="mobile-more-logout" href="{{ url_for('logout') }}">Log out</a>
+</div>
+
+<script defer src="{{ url_for('static', filename='app.js', v='20261022-chat') }}"></script>

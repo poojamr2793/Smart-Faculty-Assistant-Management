@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Notes Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #263b63;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 12px 22px;
+            background: #263b63;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .notes {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fc;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .message {
+            margin-top: 15px;
+            color: #276738;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>AI Notes Generator</h2>
+    <p>Generate academic notes using Artificial Intelligence.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>Select Subject</label>
+        <select name="subject" required>
+            <option value="">-- Select Subject --</option>
+            {% for subject in subjects %}
+                <option value="{{ subject }}"
+                    {% if selected_subject == subject %}selected{% endif %}>
+                    {{ subject }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Enter Topic</label>
+        <input type="text" name="topic"
+               placeholder="Enter the topic"
+               value="{{ selected_topic or '' }}" required>
+
+        <label>Choose Notes Format</label>
+        <select name="notes_format" required>
+            <option value="Short Notes">Short Notes</option>
+            <option value="Detailed Notes">Detailed Notes</option>
+            <option value="Exam Preparation Notes">Exam Preparation Notes</option>
+            <option value="Important Points">Important Points</option>
+        </select>
+
+        <button type="submit">Generate Notes</button>
+    </form>
+
+    {% if generated_content %}
+        <div class="notes">
+            <h3>Generated Notes</h3>
+            {{ generated_content }}
+        </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

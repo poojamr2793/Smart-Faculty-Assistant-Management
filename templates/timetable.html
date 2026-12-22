@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable Generator | Smart Faculty Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261022-timetable') }}">
+</head>
+<body>
+    {% include "_app_nav.html" %}
+
+    <header class="records-banner">
+        <div>
+            <p class="students-eyebrow">ACADEMIC PLANNING</p>
+            <h1>Timetable generator</h1>
+            <p>Build a balanced weekly schedule from your registered subjects and faculty.</p>
+        </div>
+        <div class="records-header-actions">
+            <span class="record-count">Local smart scheduler</span>
+        </div>
+    </header>
+
+    <main class="timetable-main">
+        <section class="records-panel timetable-settings" aria-labelledby="timetable-settings-title">
+            <div class="records-panel-heading">
+                <div>
+                    <p class="students-eyebrow">SCHEDULE SETTINGS</p>
+                    <h2 id="timetable-settings-title">Choose a class group</h2>
+                    <p>The scheduler works offline and does not require an AI API key.</p>
+                </div>
+            </div>
+
+            {% if message %}
+                <div class="message {% if error %}error{% else %}records-feedback{% endif %}"
+                     role="{% if error %}alert{% else %}status{% endif %}">{{ message }}</div>
+            {% endif %}
+
+            {% if not departments %}
+                <p class="timetable-empty">
+                    Add subjects and assign faculty in the Subjects page before generating a timetable.
+                    <a href="{{ url_for('subjects') }}">Manage subjects</a>
+                </p>
+            {% else %}
+                <form class="timetable-form" method="POST" action="{{ url_for('timetable') }}">
+                    <div class="timetable-form-grid">
+                        <div class="records-field">
+                            <label for="timetable-department">Department</label>
+                            <select id="timetable-department" name="department" required>
+                                <option value="">Choose department</option>
+                                {% for item in departments %}
+                                    <option value="{{ item.department }}"
+                                        {% if values.department == item.department %}selected{% endif %}>
+                                        {{ item.department }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="records-field">
+                            <label for="timetable-semester">Semester</label>
+                            <select id="timetable-semester" name="semester" required>
+                                <option value="">Choose semester</option>
+                                {% for item in semesters %}
+                                    <option value="{{ item.semester }}"
+                                            data-department="{{ item.department }}"
+                                        {% if values.semester == item.semester|string and values.department == item.department %}selected{% endif %}>
+                                        Semester {{ item.semester }} · {{ item.department }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="records-field">
+                            <label for="timetable-days">Teaching days per week</label>
+                            <select id="timetable-days" name="days">
+                                {% for count in range(1, 8) %}
+                                    <option value="{{ count }}"
+                                        {% if values.days == count|string %}selected{% endif %}>
+                                        {{ count }} day{% if count != 1 %}s{% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="records-field">
+                            <label for="timetable-periods">Periods per day</label>
+                            <select id="timetable-periods" name="periods_per_day">
+                                {% for count in range(1, 13) %}
+                                    <option value="{{ count }}"
+                                        {% if values.periods_per_day == count|string %}selected{% endif %}>
+                                        {{ count }} periods
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="records-field">
+                            <label for="timetable-sessions">Classes per subject per week</label>
+                            <select id="timetable-sessions" name="sessions_per_subject">
+                                {% for count in range(1, 7) %}
+                                    <option value="{{ count }}"
+                                        {% if values.sessions_per_subject == count|string %}selected{% endif %}>
+                                        {{ count }} class{% if count != 1 %}es{% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="timetable-actions">
+                        <button class="timetable-generate-button" type="submit">Generate timetable</button>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+
+        {% if timetable %}
+            <section class="records-panel timetable-results" aria-labelledby="timetable-results-title">
+                <div class="records-panel-heading timetable-results-heading">
+                    <div>
+                        <p class="students-eyebrow">{{ values.department }} · SEMESTER {{ values.semester }}</p>
+                        <h2 id="timetable-results-title">Weekly schedule</h2>
+                        <p>Each subject is scheduled at most once per day. Use Print to save a copy.</p>
+                    </div>
+                    <button class="timetable-print-button" type="button" onclick="window.print()">Print / Save</button>
+                </div>
+                <div class="timetable-table-wrap">
+                    <table class="timetable-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Day</th>
+                                {% for period in range(1, values.periods_per_day|int + 1) %}
+                                    <th scope="col">Period {{ period }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in timetable %}
+                                <tr>
+                                    <th scope="row">{{ row.day }}</th>
+                                    {% for subject in row.slots %}
+                                        <td>
+                                            {% if subject %}
+    <strong>{{ subject.subject.subject_name }}</strong>
+
+    <span>{{ subject.subject.subject_code }}</span>
+
+    <small>
+        Faculty: {{ subject.subject.faculty_name or "Faculty not assigned" }}
+    </small>
+
+    <small>
+        Room: {{ subject.room.room_name }}
+    </small>
+{% else %}
+    <span class="timetable-free">Free</span>
+{% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Notification History | Smart Faculty Assistant</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='app.css') }}">
+    <style>
+        .notification-page {
+            max-width: 1400px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .notification-heading {
+            margin-bottom: 25px;
+        }
+
+        .notification-heading h1 {
+            margin-bottom: 8px;
+        }
+
+        .notification-panel {
+            padding: 24px;
+            overflow-x: auto;
+            background: var(--app-paper);
+            border: 1px solid var(--app-line);
+            border-radius: 10px;
+        }
+
+        .notification-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .notification-table th,
+        .notification-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--app-line);
+            vertical-align: top;
+        }
+
+        .notification-table th {
+            background: var(--app-mint);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-success {
+            color: #187344;
+            background: #dff5e8;
+        }
+
+        .status-pending {
+            color: #8a6410;
+            background: #fff1c9;
+        }
+
+        .status-failed {
+            color: #a83232;
+            background: #ffe2e2;
+        }
+
+        .notification-empty {
+            padding: 35px;
+            text-align: center;
+            color: var(--app-muted);
+        }
+    </style>
+</head>
+<body>
+
+    {% include "_app_nav.html" %}
+
+    <main class="notification-page">
+
+        <div class="notification-heading">
+            <p>FACULTY WORKSPACE / COMMUNICATION</p>
+            <h1>Parent Notification History</h1>
+            <p>View email alerts sent to parents about student performance.</p>
+        </div>
+
+        <section class="notification-panel">
+
+            {% if notifications %}
+
+            <table class="notification-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Alert Type</th>
+                        <th>Subject</th>
+                        <th>Message</th>
+                        <th>Email Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in notifications %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.student_name }}</strong><br>
+                            <small>{{ item.roll_number }}</small>
+                        </td>
+
+                        <td>{{ item.alert_type }}</td>
+
+                        <td>{{ item.subject or '-' }}</td>
+
+                        <td>{{ item.message }}</td>
+
+                        <td>
+                            {% set status = (item.email_status or 'pending')|lower %}
+                            <span class="status
+                                {% if status in ['sent', 'success', 'sent successfully'] %}
+                                    status-success
+                                {% elif status in ['pending'] %}
+                                    status-pending
+                                {% else %}
+                                    status-failed
+                                {% endif %}">
+                                {{ item.email_status or 'Pending' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.sent_at.strftime('%d-%m-%Y %I:%M %p')
+                               if item.sent_at else '-' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+
+            <div class="notification-empty">
+                <h3>No notifications found</h3>
+                <p>Parent email notifications will appear here when alerts are generated.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+    </main>
+
+</body>
+</html>

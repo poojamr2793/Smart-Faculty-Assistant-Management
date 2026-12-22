@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marks Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f4f7fb;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 10px;
+        }
+        label {
+            display: block;
+            margin-top: 14px;
+            font-weight: bold;
+        }
+        input, select, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 6px;
+        }
+        button {
+            margin-top: 20px;
+            background: #2457c5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .message { color: green; }
+        .error { color: #b00020; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v='20261018-type-system') }}">
+    <style>
+    #marks-dialog .records-form-grid {
+        align-items: start;
+    }
+
+    #marks-dialog input[type="number"] {
+        width: 100% !important;
+        height: 64px !important;
+        min-height: 64px !important;
+        max-height: 64px !important;
+        box-sizing: border-box !important;
+        padding: 10px 16px !important;
+        margin-top: 6px;
+    }
+</style>
+</head>
+<body>
+{% include "_app_nav.html" %}
+
+<header class="records-banner">
+    <div>
+        <p class="students-eyebrow">ACADEMIC OPERATIONS</p>
+        <h1>Marks</h1>
+        <p>Review assessment results and record student performance.</p>
+    </div>
+    <div class="records-header-actions">
+        <span class="record-count">Assessment records</span>
+        <button class="record-add-button" type="button"
+                data-open-dialog="marks-dialog" aria-haspopup="dialog">
+            <span aria-hidden="true">+</span> Add marks
+        </button>
+    </div>
+</header>
+
+<main class="records-main">
+    {% if message and not error %}
+        <div class="message records-feedback" role="status">{{ message }}</div>
+    {% endif %}
+    <section class="records-panel" aria-labelledby="marks-records-title">
+        <div class="records-panel-heading">
+            <div>
+                <p class="students-eyebrow">ASSESSMENTS</p>
+                <h2 id="marks-records-title">Recorded marks</h2>
+                <p>Search student results by name, subject, or exam type.</p>
+            </div>
+        </div>
+        <div class="records-table-wrap">
+            <table data-searchable="marks records" data-filter-columns="1,2">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Exam type</th>
+                        <th scope="col">Marks</th>
+                        <th scope="col">Maximum</th>
+                        <th scope="col">Exam date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in marks_records %}
+                    <tr>
+                        <td>{{ record.student_name }}</td>
+                        <td>{{ record.subject }}</td>
+                        <td>{{ record.exam_type }}</td>
+                        <td>{{ record.internal_marks }}</td>
+                        <td>{{ record.max_marks }}</td>
+                        <td>{{ record.exam_date }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td class="records-empty" colspan="6">
+                            No marks recorded yet.
+                            <button class="student-empty-action" type="button"
+                                    data-open-dialog="marks-dialog">Add marks</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<dialog class="records-dialog" id="marks-dialog"
+        data-record-dialog data-open-on-load="{{ 'true' if error else 'false' }}"
+        aria-labelledby="marks-dialog-title">
+    <div class="records-dialog-content">
+        <div class="records-dialog-heading">
+            <div>
+                <p class="students-eyebrow">NEW ASSESSMENT</p>
+                <h2 id="marks-dialog-title">Add student marks</h2>
+                <p>Enter the assessment result and maximum score.</p>
+            </div>
+            <button class="records-dialog-close" type="button" data-close-dialog
+                    aria-label="Close dialog">&times;</button>
+        </div>
+        {% if message and error %}
+            <div class="message error" role="alert">{{ message }}</div>
+        {% endif %}
+        <form class="records-form" method="POST" action="{{ url_for('marks') }}">
+            <div class="records-form-grid">
+                <div class="records-field records-field-wide">
+                    <label for="student_id">Student</label>
+                    <select id="student_id" name="student_id" required>
+                        <option value="">Choose a student</option>
+                        {% for student in students %}
+                            <option value="{{ student.student_id }}" {% if form_values.get('student_id') == student.student_id|string %}selected{% endif %}>
+                                {{ student.name }} ({{ student.roll_number }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="records-field records-field-wide">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" required
+                           placeholder="e.g. Data Structures"
+                           value="{{ form_values.get('subject', '') }}">
+                </div>
+                <div class="records-field">
+                    <label for="internal_marks">Marks obtained</label>
+                    <input type="number" id="internal_marks" name="internal_marks"
+                           min="0" step="0.5" required
+                           value="{{ form_values.get('internal_marks', '') }}">
+                </div>
+                <div class="records-field">
+                    <label for="max_marks">Maximum marks</label>
+                    <input type="number" id="max_marks" name="max_marks"
+                           min="1" step="0.5" required
+                           value="{{ form_values.get('max_marks', '') }}">
+                </div>
+                <div class="records-field">
+                    <label for="exam_type">Exam type</label>
+                    <select id="exam_type" name="exam_type" required>
+                        <option value="">Choose exam type</option>
+                        {% for exam_type in ["Internal 1", "Internal 2", "Assignment", "Semester Exam"] %}
+                            <option value="{{ exam_type }}" {% if form_values.get('exam_type') == exam_type %}selected{% endif %}>{{ exam_type }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="records-field">
+                    <label for="exam_date">Exam date</label>
+                    <input type="date" id="exam_date" name="exam_date" required
+                           value="{{ form_values.get('exam_date', '') }}">
+                </div>
+            </div>
+            <div class="records-modal-actions">
+                <button class="records-cancel-button" type="button" data-close-dialog>Cancel</button>
+                <button type="submit">Save marks</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+</body>
+</html>

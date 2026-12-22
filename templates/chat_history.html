@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat History - Smart Faculty Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .chat-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        h2 {
+            color: #263b65;
+        }
+
+        h4 {
+            color: #263b65;
+            margin-bottom: 6px;
+        }
+
+        .message {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Chat History</h2>
+    <p>View your previous conversations with the AI Assistant.</p>
+
+    {% if history %}
+        {% for chat in history %}
+        <div class="chat-card">
+
+            <p class="date">
+                {{ chat.created_at.strftime('%d-%m-%Y %I:%M %p') }}
+            </p>
+
+            <h4>Your Question</h4>
+            <p class="message">{{ chat.user_message }}</p>
+
+            <h4>AI Assistant Response</h4>
+            <p class="message">{{ chat.assistant_response }}</p>
+
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No chat history found.</p>
+    {% endif %}
+
+</div>
+</body>
+</html>
